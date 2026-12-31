@@ -25,7 +25,8 @@ def run_self_test(fixtures_dir: Path, app_dir: Path, send_telegram: bool, config
             raise ValueError(f"empty fixture: {file.name}")
         fixture_text[file.name] = text
     alerts = [json.loads(line) for line in fixture_text[alerts_file.name].splitlines() if line.strip()]
-    if {str(alert["rule"]["id"]) for alert in alerts} != {"100110", "100112", "100115", "100120"}:
+    if (len(alerts) != 4 or
+            {str(alert["rule"]["id"]) for alert in alerts} != {"100110", "100112", "100115", "100120"}):
         raise ValueError("fixtures must cover all four alert rules")
     cfg = json.loads(config_path.read_text(encoding="utf-8-sig")) if send_telegram else None
     fw = load_firewall(app_dir / "firewall.py")
@@ -46,7 +47,8 @@ def run_self_test(fixtures_dir: Path, app_dir: Path, send_telegram: bool, config
     for now, port in enumerate((21, 22, 23, 80, 443)):
         line = f"LAB_WAN_BLOCK IN=ens37 OUT= SRC=192.0.2.50 DST=192.168.100.20 PROTO=TCP DPT={port}"
         scan_alert = fw.event(line, now, state)
-    assert scan_alert is not None and scan_alert["port_count"] == 5
+    if not isinstance(scan_alert, dict) or scan_alert.get("port_count") != 5:
+        raise ValueError("firewall correlation must report five distinct ports")
     scan_alert["fixture"] = True
     key, formatted_scan = tg["message"]({
         "rule": {

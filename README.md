@@ -1,8 +1,8 @@
-# DecoyWatch
+# HoneyTrace
 
-Bẫy SSH, phân tích sự kiện bằng Wazuh SIEM và cảnh báo qua Telegram trên một VM Ubuntu Server.
+HoneyTrace dùng bẫy SSH Cowrie để ghi nhận hoạt động xâm nhập, phân tích sự kiện bằng Wazuh SIEM và gửi cảnh báo qua Telegram. Toàn bộ hệ thống chạy trên một máy ảo Ubuntu Server.
 
-[Tải v0.1.2](https://github.com/phTrKi3n/decoywatch/releases/tag/v0.1.2) · [Cài đặt](#cài-đặt) · [Nghiệm thu](#nghiệm-thu) · [Xử lý sự cố](#xử-lý-sự-cố) · [MIT](LICENSE)
+[Tải mã nguồn](#tải-bộ-công-cụ) · [Cài đặt](#cài-đặt) · [Nghiệm thu](#nghiệm-thu) · [Xử lý sự cố](#xử-lý-sự-cố) · [MIT](LICENSE)
 
 **Phạm vi:** lab phòng thủ một VM Ubuntu Server 24.04, có mạng Host-only mô phỏng WAN và card NAT ra Internet. Cowrie và SIEM cùng dùng kernel; cấu hình này dành cho thực hành trong mạng lab do bạn sở hữu.
 
@@ -65,33 +65,14 @@ Khi đổi subnet hoặc tên card, sửa đồng thời:
 
 ## Tải bộ công cụ
 
-Cài gói hệ thống trước:
+Cài các gói hệ thống trên Ubuntu rồi tải nhánh `main` bằng tài khoản GitHub có quyền truy cập repo.
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y curl ca-certificates python3-venv nftables openssl
+sudo apt-get install -y git curl ca-certificates python3-venv nftables openssl
+git clone https://github.com/TigerKhuat/HoneyTrace.git
+cd HoneyTrace
 ```
-
-**Archive:** tải `decoywatch-v0.1.2.tar.gz` và `SHA256SUMS` từ [Release v0.1.2](https://github.com/phTrKi3n/decoywatch/releases/tag/v0.1.2) vào cùng thư mục.
-
-```sh
-sha256sum --ignore-missing -c SHA256SUMS
-tar -xzf decoywatch-v0.1.2.tar.gz
-cd decoywatch-v0.1.2
-```
-
-Chỉ giải nén và dùng gói khi lệnh checksum trả `OK` cho đúng archive vừa tải.
-
-<details>
-<summary>Hoặc clone bằng Git</summary>
-
-```sh
-sudo apt-get install -y git
-git clone --branch v0.1.2 --depth 1 https://github.com/phTrKi3n/decoywatch.git
-cd decoywatch
-```
-
-</details>
 
 ## Cài đặt
 
@@ -378,4 +359,4 @@ Các thư mục tùy chỉnh là `infra/`, `cowrie/`, `wazuh/` và `docker/`.
 
 ## Giấy phép
 
-Mã của toolkit được phát hành theo [MIT License](LICENSE). Cowrie, Wazuh và các phụ thuộc giữ giấy phép riêng của từng dự án.
+HoneyTrace được phát triển từ [DecoyWatch](https://github.com/phTrKi3n/decoywatch) của phTrKi3n và các cộng tác viên. Mã nguồn được phát hành theo [giấy phép MIT](LICENSE). Cowrie, Wazuh và các phụ thuộc giữ giấy phép riêng của từng dự án.

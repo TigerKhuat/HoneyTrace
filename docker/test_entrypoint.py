@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import runpy
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -34,6 +35,11 @@ class SelfTestTests(unittest.TestCase):
         output = self.output.getvalue()
         self.assertEqual(output.count("--- SOC ALERT rule="), 4)
         self.assertEqual(output.count("[MẪU KIỂM THỬ]"), 5)
+        script = ("import runpy; m = runpy.run_path(" + repr(str(self.app / "firewall.py")) + "); "
+                  "m['check'].__globals__['event'] = lambda *args: None; m['check']()")
+        result = subprocess.run([sys.executable, "-O", "-c", script], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("firewall self-check failed", result.stderr)
 
     def test_missing_required_file_fails(self):
         for name in ("nftables-block.log", "telegram-alerts.ndjson"):
@@ -63,6 +69,9 @@ class SelfTestTests(unittest.TestCase):
                 file.write_text("\n".join(rows[:missing] + rows[missing + 1:]), encoding="utf-8")
                 with self.assertRaises(ValueError):
                     self.run_check()
+        file.write_text("\n".join(rows + rows[:1]), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.run_check()
 
     def test_explicit_send_without_config_fails(self):
         with self.assertRaises(FileNotFoundError):

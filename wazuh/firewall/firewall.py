@@ -43,17 +43,22 @@ def event(line, now, state):
 def check():
     def row(port, source="192.0.2.10", device="ens37", target="192.168.100.20"):
         return f"LAB_WAN_BLOCK IN={device} SRC={source} DST={target} PROTO=TCP DPT={port}"
+    def require(condition, case):
+        if not condition:
+            raise RuntimeError(f"firewall self-check failed: {case}")
+
     state = collections.OrderedDict()
     for j, port in enumerate([20, 21, 20, 22, 23, 21]):
-        assert event(row(port), j, state) is None
-    assert event(row(24, source="192.0.2.11"), 6, state) is None
-    assert event(row(24, target="192.0.2.20"), 6, state) is None
-    assert event(row(24, device="ens33"), 6, state) is None
-    assert event(row(24), 6, state)["port_count"] == 5
-    assert event(row(25), 7, state) is None
+        require(event(row(port), j, state) is None, "duplicate ports before threshold")
+    require(event(row(24, source="192.0.2.11"), 6, state) is None, "different source")
+    require(event(row(24, target="192.0.2.20"), 6, state) is None, "different target")
+    require(event(row(24, device="ens33"), 6, state) is None, "different interface")
+    alarm = event(row(24), 6, state)
+    require(isinstance(alarm, dict) and alarm.get("port_count") == 5, "five distinct ports")
+    require(event(row(25), 7, state) is None, "cooldown")
     state.clear()
     for i in range(5):
-        assert event(row(20+i), i*10, state) is None
+        require(event(row(20+i), i*10, state) is None, "expired ports")
     print("PASS: distinct ports, timing, sources, interface and dedup")
 
 if __name__ == "__main__":
