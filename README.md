@@ -359,4 +359,4 @@ Các thư mục tùy chỉnh là `infra/`, `cowrie/`, `wazuh/` và `docker/`.
 
 ## Giấy phép
 
-HoneyTrace được phát triển từ [DecoyWatch](https://github.com/phTrKi3n/decoywatch) của phTrKi3n và các cộng tác viên. Mã nguồn được phát hành theo [giấy phép MIT](LICENSE). Cowrie, Wazuh và các phụ thuộc giữ giấy phép riêng của từng dự án.
+HoneyTrace được phát hành theo [giấy phép MIT](LICENSE). Cowrie, Wazuh và các phụ thuộc giữ giấy phép riêng của từng dự án.
